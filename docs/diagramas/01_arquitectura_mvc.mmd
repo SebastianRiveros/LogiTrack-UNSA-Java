@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph VIEW["Capa Vista (Swing UI)"]
+        MV["MainView<br/>(JFrame + EnvioObserver)"]
+    end
+
+    subgraph CONTROLLER["Capa Controlador"]
+        LC["LogisticaController<br/>(Coordinador MVC)"]
+    end
+
+    subgraph MODEL["Capa Modelo (Dominio + Lógica + Patrones)"]
+        SVC["LogisticaService<br/>(Reglas de Cotización)"]
+        ENT["Entidades POO<br/>Persona, Cliente, Envio, Cotizacion<br/>Paquete (Estandar, Fragil, Refrigerado)"]
+        FAC["Abstract Factory<br/>LogisticaTerrestreFactory<br/>LogisticaAereaFactory"]
+        ADP["Adapter<br/>GeoServicioAdapter a ExternalGeoApiLegacy"]
+        OBS["Observer<br/>EnvioSubject a AuditoriaDBObserver"]
+        EXC["Excepciones de Dominio<br/>LogisticaException"]
+    end
+
+    subgraph PERSISTENCE["Capa Persistencia (DAO + SQLite)"]
+        DAO["DatabaseManager<br/>ClienteDAO / EnvioDAO"]
+        DB[("SQLite<br/>logitrack.db")]
+    end
+
+    MV -- "Eventos de usuario" --> LC
+    LC -- "Delega lógica" --> SVC
+    LC -- "CRUD y consultas" --> DAO
+    LC -- "Cambia estado" --> OBS
+    SVC -- "Instancia y valida" --> ENT
+    SVC -- "Crea familia compatible" --> FAC
+    SVC -- "Calcula ruta km / PEN" --> ADP
+    OBS -- "Persiste estado y bitácora" --> DAO
+    OBS -. "Notifica en vivo" .-> MV
+    DAO -- "JDBC SQL" --> DB
+    EXC -. "Control de errores" .-> LC

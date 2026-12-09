@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor Usuario
+    participant V as MainView (Vista)
+    participant C as LogisticaController
+    participant S as LogisticaService
+    participant A as GeoServicioAdapter
+    participant F as LogisticaFactory
+    participant Sub as EnvioSubject
+    participant DB as AuditoriaDB / DAO
+
+    Note over Usuario,DB: Flujo 1: Cotización y Registro de Envío
+    Usuario->>V: Solicita cotizar / registrar envío
+    V->>C: cotizarEnvio(datos)
+    C->>S: cotizar(...)
+    S->>A: calcularRutaPen(origen, destino)
+    A-->>S: [distanciaKm, tarifaPEN]
+    S->>F: crearTransporte() / crearEmbalaje()
+    F-->>S: Transporte + Embalaje compatibles
+    S-->>C: Cotizacion (polimorfismo Paquete)
+    C-->>V: Muestra desglose / Comprobante
+
+    Note over Usuario,DB: Flujo 2: Cambio de Estado con Patrón Observer
+    Usuario->>V: Presiona "Marcar -> EN_RUTA"
+    V->>C: cambiarEstadoEnvio(tracking, "EN_RUTA")
+    C->>Sub: suscribir(AuditoriaDBObserver, MainView)
+    C->>Sub: cambiarEstado("EN_RUTA")
+    Sub->>DB: actualizar() -> UPDATE + INSERT historial
+    Sub->>V: actualizar() -> Refresca UI y estado

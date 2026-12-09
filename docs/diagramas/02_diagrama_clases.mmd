@@ -1,0 +1,114 @@
+classDiagram
+    direction TB
+
+    class Persona {
+        <<abstract>>
+        -String dni
+        -String nombre
+        -String telefono
+        -String direccion
+        +getRol()* String
+    }
+    class Cliente {
+        +getRol() String
+    }
+    Persona <|-- Cliente
+
+    class Paquete {
+        <<abstract>>
+        -double pesoKg
+        +getPesoKg() double
+        +calcularRecargo(double tarifaBase)* double
+        +getTipo()* String
+    }
+    class PaqueteEstandar {
+        +calcularRecargo(double) double
+        +getTipo() String
+    }
+    class PaqueteFragil {
+        +calcularRecargo(double) double
+        +getTipo() String
+    }
+    class PaqueteRefrigerado {
+        +calcularRecargo(double) double
+        +getTipo() String
+    }
+    Paquete <|-- PaqueteEstandar
+    Paquete <|-- PaqueteFragil
+    Paquete <|-- PaqueteRefrigerado
+
+    class Envio {
+        -String codigoTracking
+        -String remitenteDni
+        -String destinatarioDni
+        -String origen
+        -String destino
+        -String modalidad
+        -String tipoPaquete
+        -double pesoKg
+        -double costoTotal
+        -String estadoActual
+    }
+    class Cotizacion {
+        <<record>>
+        +double distanciaKm
+        +double tarifaBase
+        +double recargo
+        +double total
+        +String transporte
+        +String embalaje
+    }
+
+    class LogisticaService {
+        -ICalculadorRuta calculadorRuta
+        +crearPaquete(String, double) Paquete
+        +obtenerFactory(String) LogisticaFactory
+        +cotizar(String, String, String, String, String) Cotizacion
+    }
+
+    class LogisticaController {
+        -ClienteDAO clienteDAO
+        -EnvioDAO envioDAO
+        -LogisticaService logisticaService
+        -List~EnvioObserver~ uiObservers
+        +registrarCliente(...) void
+        +cotizarEnvio(...) Cotizacion
+        +crearEnvio(...) Envio
+        +cambiarEstadoEnvio(String, String) void
+    }
+    class MainView {
+        -LogisticaController controller
+        +actualizar(String, String, String, String) void
+    }
+
+    class ClienteDAO {
+        +guardar(Cliente) void
+        +listarTodos() List~Cliente~
+        +actualizar(Cliente) void
+        +eliminar(String) void
+    }
+    class EnvioDAO {
+        +guardarEnvio(Envio) void
+        +listarEnvios(String, String) List~Envio~
+        +actualizarEstado(String, String) void
+        +registrarHistorial(...) void
+    }
+
+    class LogisticaException {
+        <<exception>>
+    }
+    class DatosInvalidosException
+    class PesoExcedidoException
+    class TransicionEstadoInvalidaException
+    LogisticaException <|-- DatosInvalidosException
+    LogisticaException <|-- PesoExcedidoException
+    LogisticaException <|-- TransicionEstadoInvalidaException
+
+    MainView --> LogisticaController
+    LogisticaController --> LogisticaService
+    LogisticaController --> ClienteDAO
+    LogisticaController --> EnvioDAO
+    LogisticaService ..> Paquete
+    LogisticaService ..> Cotizacion
+    ClienteDAO ..> Cliente
+    EnvioDAO ..> Envio

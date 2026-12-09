@@ -1,0 +1,35 @@
+erDiagram
+    CLIENTES {
+        INTEGER id PK
+        TEXT dni UK
+        TEXT nombre
+        TEXT telefono
+        TEXT direccion
+    }
+    ENVIOS {
+        INTEGER id PK
+        TEXT codigo_tracking UK
+        TEXT remitente_dni FK
+        TEXT destinatario_dni FK
+        TEXT origen
+        TEXT destino
+        TEXT modalidad
+        TEXT tipo_paquete
+        REAL peso_kg
+        TEXT transporte_asignado
+        TEXT embalaje_asignado
+        REAL costo_total
+        TEXT estado_actual
+        TEXT fecha_registro
+    }
+    HISTORIAL_ESTADOS {
+        INTEGER id PK
+        TEXT codigo_tracking FK
+        TEXT estado_anterior
+        TEXT estado_nuevo
+        TEXT fecha_hora
+        TEXT observacion
+    }
+
+    CLIENTES ||--o{ ENVIOS : "remite / recibe"
+    ENVIOS ||--|{ HISTORIAL_ESTADOS : "audita transiciones (CASCADE)"

@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph P1["1. Patrón Creacional: Abstract Factory"]
+        LF["&laquo;interface&raquo;<br/>LogisticaFactory<br/>+crearTransporte()<br/>+crearEmbalaje()"]
+        LTF["LogisticaTerrestreFactory"]
+        LAF["LogisticaAereaFactory"]
+        LF --> LTF
+        LF --> LAF
+        LTF --> CC["CamionCarga<br/>+ CajaReforzada"]
+        LAF --> AC["AvionCargo<br/>+ ContenedorPresurizado"]
+    end
+
+    subgraph P2["2. Patrón Estructural: Adapter"]
+        SVC["LogisticaService"] --> ICR["&laquo;interface&raquo;<br/>ICalculadorRuta<br/>(km, PEN)"]
+        GSA["GeoServicioAdapter<br/>(x1.60934 km / x3.75 PEN)"] -. "implementa" .-> ICR
+        GSA --> LEG["ExternalGeoApiLegacy<br/>(millas, USD)"]
+    end
+
+    subgraph P3["3. Patrón de Comportamiento: Observer"]
+        SUB["EnvioSubject<br/>+suscribir(EnvioObserver)<br/>+cambiarEstado(nuevoEstado)"]
+        SUB --> OBS1["AuditoriaDBObserver<br/>(UPDATE envios + INSERT historial_estados)"]
+        SUB --> OBS2["MainView<br/>(Actualiza JTable, Historial y Barra Estado)"]
+    end
